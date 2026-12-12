@@ -14,6 +14,16 @@ def ok(n: int) -> httpx.Response:
     return httpx.Response(200, json={"data": [{"index": i, "embedding": [float(i)]} for i in range(n)]})
 
 
+def test_dimension_comes_from_the_model_registry():
+    assert TessellateEmbedder("bge-base-en-v1.5", "", "").dimension == 768
+    assert TessellateEmbedder("bge-m3", "", "").dimension == 1024
+
+
+def test_unknown_model_is_refused():
+    with pytest.raises(ValueError, match="MODELS"):
+        TessellateEmbedder("unknown-model", "", "")
+
+
 def test_retries_429_then_succeeds():
     e = embedder([httpx.Response(429, headers={"Retry-After": "1"}), httpx.Response(503), ok(2)])
     waits = []
