@@ -11,7 +11,9 @@ from lumi.search import format_answer, search
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    deps.store().ensure()
+    # Refuse to start when the collection behind the alias doesn't have the model's vector size (SRE-961):
+    # every question would fail with a Qdrant dimension error.
+    deps.store().ensure(deps.embedder().dimension)
     yield
 
 
